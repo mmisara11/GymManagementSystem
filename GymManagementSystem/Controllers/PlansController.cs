@@ -3,14 +3,15 @@ using GymManagementSystem.DAL.Repositories.Interfaces;
 using GymManagementSystem.DAL.Data.DbContexts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using GymManagementSystem.DAL.Data.Models;
 
 namespace GymManagementSystem.Controllers
 {
     public class PlansController : Controller
     {
         //private readonly GymDbContext dbContext;
-        private readonly IPlanRepository planRepository;
-        public PlansController(IPlanRepository repository)
+        private readonly IGenericRepository<Plan> planRepository;
+        public PlansController(IGenericRepository<Plan> repository)
         {
             planRepository = repository;
         }

@@ -5,12 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace GymManagementSystem.DAL.Repositories.Classes
 {
-    public class PlanRepository : IPlanRepository
+    public class PlanRepository : IGenericRepository<Plan>
     {
         private readonly GymDbContext dbContext;
         public PlanRepository(GymDbContext dbContext)
@@ -53,6 +54,11 @@ namespace GymManagementSystem.DAL.Repositories.Classes
         {
             dbContext.Plans.Update(plan);
             return await dbContext.SaveChangesAsync(ct);
+        }
+
+        public Task<bool> AnyAysnc(Expression<Func<Plan, bool>> predicate, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
         }
     }
 }
