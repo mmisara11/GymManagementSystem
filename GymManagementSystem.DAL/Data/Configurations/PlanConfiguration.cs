@@ -25,6 +25,27 @@ namespace GymManagementSystem.DAL.Data.Configurations
             {
                 tb.HasCheckConstraint("CK_Plan_DurationDays", "[DurationDays] Between 1 and 365");
             });
+
+            builder.HasData(
+                new Plan()
+                {
+                    Id = 1,
+                    Name = "Basic Plan",
+                    Description = "Access to gym facilities during staffed hours.",
+                    Price = 300m,
+                    DurationDays = 30,
+                    IsActive = true
+                },
+                new Plan()
+                {
+                    Id = 2,
+                    Name = "Premium Plan",
+                    Description = "Access to all gym facilities and classes.",
+                    Price = 900m,
+                    DurationDays = 90,
+                    IsActive = true
+                }
+                );
               
         }
     }

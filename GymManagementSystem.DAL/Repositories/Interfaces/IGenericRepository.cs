@@ -16,5 +16,6 @@ namespace GymManagementSystem.DAL.Repositories.Interfaces
         Task<int> UpdateAysnc(TEntity entity, CancellationToken ct = default);
         Task<int> DeleteAysnc(TEntity entity, CancellationToken ct = default);
         Task<bool> AnyAysnc(Expression<Func<TEntity , bool>> predicate , CancellationToken ct = default);
+        Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default , bool tracking = false);
     }
 }

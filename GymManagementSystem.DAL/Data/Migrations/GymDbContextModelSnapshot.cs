@@ -281,6 +281,28 @@ namespace GymManagementSystem.DAL.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_Plan_DurationDays", "[DurationDays] Between 1 and 365");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Access to gym facilities during staffed hours.",
+                            DurationDays = 30,
+                            IsActive = true,
+                            Name = "Basic Plan",
+                            Price = 300m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Access to all gym facilities and classes.",
+                            DurationDays = 90,
+                            IsActive = true,
+                            Name = "Premium Plan",
+                            Price = 900m
+                        });
                 });
 
             modelBuilder.Entity("GymManagementSystem.DAL.Data.Models.Session", b =>

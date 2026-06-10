@@ -37,6 +37,12 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             return await _dbContext.SaveChangesAsync(ct);
         }
 
+        public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default, bool tracking = false)
+        {
+            IQueryable<TEntity> query = tracking ? _set : _set.AsNoTracking();
+            return await query.FirstOrDefaultAsync(predicate);
+        }
+
         public async Task<IEnumerable<TEntity>> GetAllAysnc(bool tracking = false, CancellationToken ct = default)
         {
             IQueryable<TEntity> query = tracking ? _set : _set.AsNoTracking();
