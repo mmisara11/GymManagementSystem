@@ -60,12 +60,12 @@ namespace GymManagementSystem.PL.Controllers
         {
             if (!ModelState.IsValid) return View(nameof(Create), model);
             var result = await _memberService.CreateMemberAsync(model , ct);
-            if (result)
+            if (result.success)
                 TempData["SuccessMessage"] = "Member Created Successfully";
             else
-                TempData["ErrorMessage"] = "Failed to Create Member";
+                TempData["ErrorMessage"] = result.error;
 
-            return RedirectToAction(nameof(Index));
+            return View(nameof(Create), model);
 
         }
         #endregion
@@ -89,10 +89,10 @@ namespace GymManagementSystem.PL.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var result = await _memberService.UpdateMemberAsync(id, model, ct);
-            if (result)
+            if (result.success)
                 TempData["SuccessMessage"] = "Member Update Successfully";
             else
-                TempData["ErrorMessage"] = "Failed To Update Member";
+                TempData["ErrorMessage"] = result.error;
 
             return RedirectToAction(nameof(Index));
         }
@@ -120,10 +120,10 @@ namespace GymManagementSystem.PL.Controllers
         public async Task<IActionResult> DeleteConfirmed([FromRoute] int id , CancellationToken ct)
         {
            var result = await _memberService.RemoveMemberAsync(id, ct);
-            if (result)
+            if (result.success)
                 TempData["SuccessMessage"] = "Member Deleted Successfully";
             else
-                TempData["ErrorMessage"] = "Failed To Delete Member";
+                TempData["ErrorMessage"] = result.error;
 
                 return RedirectToAction(nameof(Index));
 

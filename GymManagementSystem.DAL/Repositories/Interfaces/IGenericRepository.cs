@@ -12,9 +12,9 @@ namespace GymManagementSystem.DAL.Repositories.Interfaces
     {
         Task<IEnumerable<TEntity>> GetAllAysnc(bool tracking = false, CancellationToken ct = default);
         Task<TEntity?> GetByIdAysnc(int id, CancellationToken ct = default);
-        Task<int> AddAysnc(TEntity entity, CancellationToken ct = default);
-        Task<int> UpdateAysnc(TEntity entity, CancellationToken ct = default);
-        Task<int> DeleteAysnc(TEntity entity, CancellationToken ct = default);
+        void Add(TEntity entity);
+        void Update(TEntity entity);
+        void Delete(TEntity entity);
         Task<bool> AnyAysnc(Expression<Func<TEntity , bool>> predicate , CancellationToken ct = default);
         Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default , bool tracking = false);
     }

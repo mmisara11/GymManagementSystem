@@ -1,4 +1,6 @@
-﻿using GymManagementSystem.BLL.Services.Interfaces;
+﻿using AutoMapper;
+using GymManagementSystem.BLL.Common;
+using GymManagementSystem.BLL.Services.Interfaces;
 using GymManagementSystem.BLL.ViewModels.PlanViewModels;
 using GymManagementSystem.DAL.Data.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
@@ -12,94 +14,72 @@ namespace GymManagementSystem.BLL.Services.Classes
 {
     public class PlanService : IPlanService
     {
-        private readonly IGenericRepository<Plan> _planRepository;
-        private readonly IGenericRepository<Membership> _membershipRepository;
-        public PlanService(IGenericRepository<Plan> planRepository,
-                           IGenericRepository<Membership> membershipRepository)
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
+
+        public PlanService(IUnitOfWork unitOfWork , IMapper mapper)
         {
-            _planRepository = planRepository;
-            _membershipRepository = membershipRepository;
+            _unitOfWork = unitOfWork;
+            _mapper = mapper;
         }
 
 
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct = default)
         {
-            var plans = await _planRepository.GetAllAysnc(ct:ct);
+            var plans = await _unitOfWork.GetRepository<Plan>().GetAllAysnc(ct:ct);
             if (!plans.Any()) return [];
-           return plans.Select(p => new PlanViewModel()
-            {
-                Id = p.Id,
-                PlanName = p.Name,
-                Description = p.Description,
-                DurationDays = p.DurationDays,
-                Price = p.Price,
-                IsActive = p.IsActive
-            });
+           return _mapper.Map<IEnumerable<Plan>, IEnumerable<PlanViewModel>>(plans);
         }
 
         public async Task<PlanViewModel?> GetPlanByIdAsync(int planId, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetByIdAysnc(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAysnc(planId, ct);
             if (plan == null)
                 return null;
             else
-                return new PlanViewModel()
-                {
-                    Description = plan.Description,
-                    DurationDays = plan.DurationDays,
-                    IsActive = plan.IsActive,
-                    PlanName = plan.Name,
-                    Price = plan.Price
-                };
+                return _mapper.Map<PlanViewModel>(plan);
 
         }
 
         public async Task<UpdatePlanViewModel?> GetPlanToUpdateAsync(int id, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetByIdAysnc(id, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAysnc(id, ct);
             if (plan == null || !plan.IsActive) return null;
             if (await HasActiveMembershipAsync(id, ct))
                 return null;
             else
-                return new UpdatePlanViewModel()
-                {
-                    PlanName = plan.Name,
-                    Description = plan.Description,
-                    DurationDays = plan.DurationDays,
-                    Price = plan.Price
-                };
-
+                return _mapper.Map<UpdatePlanViewModel>(plan);
         }
 
-        public async Task<bool> ToggleActivationAsync(int id, CancellationToken ct = default)
+        public async Task<Result> ToggleActivationAsync(int id, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetByIdAysnc(id, ct);
-            if (plan is null) return false;
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAysnc(id, ct);
+            if (plan is null) return Result.NotFound("Plan not found");
 
             if (plan.IsActive && await HasActiveMembershipAsync(id, ct))
-                return false;
+                return Result.Fail("Cannot deactivate plan with active memberships");
 
             plan.IsActive = !plan.IsActive;
             plan.UpdatedAt = DateTime.Now;
 
-            var result = await _planRepository.UpdateAysnc(plan , ct);
-            return result > 0;
+                _unitOfWork.GetRepository<Plan>().Update(plan);
+            var result = await _unitOfWork.SaveChanges(ct);
+            return result > 0 ? Result.OK() : Result.Fail("Failed to update plan activation status");
         }
 
-        public async Task<bool> UpdatePlanAsync(int id, UpdatePlanViewModel model, CancellationToken ct = default)
+        public async Task<Result> UpdatePlanAsync(int id, UpdatePlanViewModel model, CancellationToken ct = default)
         {
-            var plan = await _planRepository.GetByIdAysnc(id, ct);
-            if (plan is null) return false;
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAysnc(id, ct);
+            if (plan is null) return Result.NotFound("Plan not found");
             if (await HasActiveMembershipAsync(id, ct))
-                return false;
+                return Result.Fail("Cannot update plan with active memberships");
 
-            plan.DurationDays = model.DurationDays;
-            plan.Price = model.Price;
-            plan.Description = model.Description;
+            _mapper.Map(model, plan);
             plan.UpdatedAt = DateTime.Now;
 
-            var result = await _planRepository.UpdateAysnc(plan, ct);
-            return result > 0;
+                _unitOfWork.GetRepository<Plan>().Update(plan);
+            var result = await _unitOfWork.SaveChanges(ct);
+            return result > 0 ? Result.OK() : Result.Fail("Failed to update plan");
 
         }
 
@@ -107,7 +87,7 @@ namespace GymManagementSystem.BLL.Services.Classes
         #region Helper Method
         private async Task<bool> HasActiveMembershipAsync(int planId, CancellationToken ct)
         {
-            return await _membershipRepository.AnyAysnc(m => m.PlanId == planId && m.EndDate > DateTime.Now, ct);
+            return await _unitOfWork.GetRepository<Membership>().AnyAysnc(m => m.PlanId == planId && m.EndDate > DateTime.Now, ct);
         }
         #endregion
 

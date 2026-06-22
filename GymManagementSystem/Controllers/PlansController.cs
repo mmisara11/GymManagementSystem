@@ -57,14 +57,14 @@ namespace GymManagementSystem.Controllers
         {
             if (!ModelState.IsValid) return View(model);
             var result = await _planService.UpdatePlanAsync(id, model, ct);
-            if (result)
+            if (result.success)
             { 
                 TempData["SuccessMessage"] = "Plan Update Succuessfully";
             }
             else
             {
 
-                TempData["ErrorMessage"] = "Failed To Update Plan";
+                TempData["ErrorMessage"] = result.error;
             }
 
                 return RedirectToAction(nameof(Index));
@@ -75,13 +75,13 @@ namespace GymManagementSystem.Controllers
         public async Task<IActionResult> Activate(int id , CancellationToken ct)
         {
             var result = await _planService.ToggleActivationAsync(id, ct);
-            if (result)
+            if (result.success)
             {
                 TempData["SusccessMessage"] = "Plan Status Changed Successfully";
             }
             else
             {
-                TempData["ErrorMessage"] = "Failed To Toggle Plan Status";
+                TempData["ErrorMessage"] = result.error;
             }
             return RedirectToAction(nameof(Index));
         }

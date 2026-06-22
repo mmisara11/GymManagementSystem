@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.BLL.ViewModels.MemberViewModels;
+﻿using GymManagementSystem.BLL.Common;
+using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GymManagementSystem.DAL.Data.Models;
 using System;
 using System.Collections.Generic;
@@ -17,8 +18,8 @@ namespace GymManagementSystem.BLL.Services.Interfaces
         Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default);
 
         // POST viewModel => model
-        Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default);
-        Task<bool> UpdateMemberAsync(int memberId, MemberToUpdateViewModel model, CancellationToken ct = default);
-        Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default);
+        Task<Result> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default);
+        Task<Result> UpdateMemberAsync(int memberId, MemberToUpdateViewModel model, CancellationToken ct = default);
+        Task<Result> RemoveMemberAsync(int memberId, CancellationToken ct = default);
     }
 }

@@ -23,13 +23,13 @@ namespace GymManagementSystem.PL.Controllers
         {
             if (!ModelState.IsValid) return View(model);
             var result = await _trainerService.CreateTrainerAsync(model, ct);
-            if (result)
+            if (result.success)
             {
                 TempData["SuccessMessage"] = "Trainer Created Successfully";
             }
             else
             {
-                TempData["ErorrMessage"] = "Failed To Create Trainer";
+                TempData["ErorrMessage"] = result.error;
             }
             return RedirectToAction(nameof(Index));
         }
@@ -62,13 +62,13 @@ namespace GymManagementSystem.PL.Controllers
         {
             if (!ModelState.IsValid) return View(model);
             var result = await _trainerService.UpdateTrainerDetailsAsync(id, model, ct);
-            if (result)
+            if (result.success)
             {
                 TempData["SuccessMessage"] = "Trainer Details Update Successfully";
             }
             else
             {
-                TempData["ErrorMessage"] = "Failed To Update Trainer Details";
+                TempData["ErrorMessage"] = result.error;
 
             }
             return RedirectToAction(nameof(Index));
@@ -91,10 +91,10 @@ namespace GymManagementSystem.PL.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id , CancellationToken ct = default)
         {
             var result = await _trainerService.RemoveTrainerAsync(id, ct);
-            if (result)
+            if (result.success)
                 TempData["SuccessMessage"] = "Trainer Removed Successfully";
             else
-                TempData["ErrorMessage"] = "Failed To Remove Trainer";
+                TempData["ErrorMessage"] = result.error;
 
             return RedirectToAction(nameof(Index));
         }
