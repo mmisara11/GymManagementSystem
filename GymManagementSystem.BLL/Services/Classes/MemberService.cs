@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using GymManagementSystem.BLL.Common;
+using GymManagementSystem.BLL.Services.Attachment;
 using GymManagementSystem.BLL.Services.Interfaces;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GymManagementSystem.DAL.Data.Models;
@@ -19,11 +20,13 @@ namespace GymManagementSystem.BLL.Services.Classes
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _iMapper;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IUnitOfWork unitOfWork , IMapper mapper)
+        public MemberService(IUnitOfWork unitOfWork , IMapper mapper , IAttachmentService attachmentService)
         {
             _unitOfWork = unitOfWork;
             _iMapper = mapper;
+            _attachmentService = attachmentService;
         }
 
 
@@ -83,12 +86,22 @@ namespace GymManagementSystem.BLL.Services.Classes
 
             // Email Or Phone Exists Return False
             if (emailExists || phoneExists) return Result.Fail("Email or phone already exists.");
-            // Else Create Member And Return True
-            var member = _iMapper.Map<Member>(model);
 
+            // Upload Photo
+            var storedPhotoName =  await _attachmentService.UploadAsync(model.PhotoFile.OpenReadStream(), model.PhotoFile.FileName, "MembersPhoto");
+            if (String.IsNullOrWhiteSpace(storedPhotoName)) return Result.Validation("Invaild Uploaded Image");
+
+            var member = _iMapper.Map<Member>(model);
+            member.Photo = storedPhotoName;
             _unitOfWork.GetRepository<Member>().Add(member); // Add Local
             var result = await _unitOfWork.SaveChanges(ct);
-            return result > 0 ? Result.OK() : Result.Fail("Failed To Create Member.");
+            if(result > 0)
+                return Result.OK();
+            else
+            {
+                _attachmentService.Delete(storedPhotoName, "MembersPhoto");
+                return Result.Fail("Failed To Create Member.");
+            }
         }
 
         public async Task<Result> UpdateMemberAsync(int memberId, MemberToUpdateViewModel model, CancellationToken ct = default)

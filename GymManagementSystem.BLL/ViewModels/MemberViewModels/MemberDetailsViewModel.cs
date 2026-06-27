@@ -9,6 +9,7 @@ namespace GymManagementSystem.BLL.ViewModels.MemberViewModels
 {
     public class MemberDetailsViewModel
     {
+        public int Id { get; set; }
         public string? Photo { get; set; }
         public string Name { get; set; }
         public string? PlanName { get; set; }

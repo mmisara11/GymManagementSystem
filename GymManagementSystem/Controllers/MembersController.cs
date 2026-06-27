@@ -1,19 +1,24 @@
-﻿using GymManagementSystem.BLL.Services.Interfaces;
+﻿using GymManagementSystem.BLL.Services.Attachment;
+using GymManagementSystem.BLL.Services.Interfaces;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GymManagementSystem.DAL.Data.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystem.PL.Controllers
 {
+    [Authorize(Roles ="SuperAdmin")]
     public class MembersController : Controller
     {
 
         private readonly IMemberService _memberService;
-        
-        public MembersController(IMemberService memberService)
+        private readonly IAttachmentService _attachmentService;
+
+        public MembersController(IMemberService memberService , IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            _attachmentService = attachmentService;
         }
 
 
@@ -24,6 +29,21 @@ namespace GymManagementSystem.PL.Controllers
             var members = await _memberService.GetAllMembersAsync(ct);
             return View(members);
         }
+
+        #region Get Member Photo
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id)
+        {
+            var member = await _memberService.GetMemberDetailsByIdAsync(id);
+            if (member == null || String.IsNullOrWhiteSpace(member.Photo))
+                return NotFound();
+            var result = _attachmentService.GetFile(member.Photo , "MembersPhoto");
+            if (result == null) return NotFound();
+            return File(result.Value.stream , result.Value.contentType);
+
+        }
+        #endregion
+
         public async Task<IActionResult> MemberDetails(int id, CancellationToken ct)
         {
             // Get member by id 
@@ -48,8 +68,7 @@ namespace GymManagementSystem.PL.Controllers
         }
 
         #region Create Member
-        // GET BaseUrl/Members/Create
-        // Create - show empty form
+        
         [HttpGet]
         public IActionResult Create()=> View();
 

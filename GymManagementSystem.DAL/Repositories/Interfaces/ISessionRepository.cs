@@ -10,7 +10,7 @@ namespace GymManagementSystem.DAL.Repositories.Interfaces
 {
     public interface ISessionRepository : IGenericRepository<Session>
     {
-        Task<IEnumerable<Session>> GetAllSessionsWithTrainerAndCategories(CancellationToken ct = default);
+        Task<IEnumerable<Session>> GetAllSessionsWithTrainerAndCategories(Expression<Func<Session, bool>>? predicate = null, CancellationToken ct = default);
         Task<int> GetCountOfBookedSlotsAsync(int sessionId, CancellationToken ct = default);
         Task<Session?> GetSessionByIdWithTrainerWithCategory(int sessionId, CancellationToken ct = default);
     }

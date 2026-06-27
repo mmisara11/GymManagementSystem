@@ -1,15 +1,17 @@
-﻿using GymManagementSystem.DAL.Repositories.Classes;
-using GymManagementSystem.DAL.Repositories.Interfaces;
+﻿using GymManagementSystem.BLL.Services.Classes;
+using GymManagementSystem.BLL.Services.Interfaces;
+using GymManagementSystem.BLL.ViewModels.PlanViewModels;
 using GymManagementSystem.DAL.Data.DbContexts;
+using GymManagementSystem.DAL.Data.Models;
+using GymManagementSystem.DAL.Repositories.Classes;
+using GymManagementSystem.DAL.Repositories.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using GymManagementSystem.DAL.Data.Models;
-using GymManagementSystem.BLL.ViewModels.PlanViewModels;
-using GymManagementSystem.BLL.Services.Classes;
-using GymManagementSystem.BLL.Services.Interfaces;
 
 namespace GymManagementSystem.Controllers
 {
+    [Authorize]
     public class PlansController : Controller
     {
         private readonly IPlanService _planService;

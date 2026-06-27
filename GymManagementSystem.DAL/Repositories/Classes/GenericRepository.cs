@@ -15,20 +15,23 @@ namespace GymManagementSystem.DAL.Repositories.Classes
     {
         private readonly GymDbContext _dbContext;
         private readonly DbSet<TEntity> _set;
+
         public GenericRepository(GymDbContext dbContext)
         {
             _dbContext = dbContext;
             _set = _dbContext.Set<TEntity>();
         }
+
         public void Add(TEntity entity)
         {
             _set.Add(entity);
           
         }
 
-        public Task<bool> AnyAysnc(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
+        public void Update(TEntity entity)
         {
-           return _set.AsNoTracking().AnyAsync(predicate, ct);
+            _set.Update(entity);
+            
         }
 
         public void Delete(TEntity entity)
@@ -37,13 +40,26 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             
         }
 
+        public Task<bool> AnyAysnc(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
+        {
+           return _set.AsNoTracking().AnyAsync(predicate, ct);
+        }
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? condition = null, CancellationToken ct = default)
+        {
+          
+            return condition == null ? await _set.AsNoTracking().CountAsync(ct) : await _set.AsNoTracking().CountAsync(condition, ct);
+
+
+        }
+
+
         public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default, bool tracking = false)
         {
             IQueryable<TEntity> query = tracking ? _set : _set.AsNoTracking();
             return await query.FirstOrDefaultAsync(predicate);
         }
 
-        public async Task<IEnumerable<TEntity>> GetAllAysnc(bool tracking = false, CancellationToken ct = default)
+        public async Task<IEnumerable<TEntity>> GetAllAysnc(Expression<Func<TEntity, bool>>? predicate = null, bool tracking = false, CancellationToken ct = default)
         {
             IQueryable<TEntity> query = tracking ? _set : _set.AsNoTracking();
             return await query.ToListAsync();
@@ -52,10 +68,5 @@ namespace GymManagementSystem.DAL.Repositories.Classes
         public async Task<TEntity?> GetByIdAysnc(int id, CancellationToken ct = default)=> await _set.FindAsync(id , ct);
 
 
-        public void Update(TEntity entity)
-        {
-            _set.Update(entity);
-            
-        }
     }
 }
